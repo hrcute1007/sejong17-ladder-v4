@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>세종17다락방 기도용사 사다리타기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --ink:#2a2150; --mute:#6f6694; --card:rgba(255,255,255,.78); --line:#2a2150; --sh:#2a2150;
+  --bg1:#e7dcff; --bg2:#ffdceb; --bg3:#d6efff;
+  --pink:#ff5fa2; --pink-ink:#ffffff; --butter:#ffe66e; --lilac:#8b6cff; --rail:#cdbff3; --err:#d6336c;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#f4efff; --mute:#b8aedf; --card:rgba(43,34,88,.8); --line:#b9a7ff; --sh:#7a5cff;
+    --bg1:#1b1540; --bg2:#2b1642; --bg3:#11213e; --rail:#4b4088; --butter:#ffe66e; --err:#ff8fb8;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#f4efff; --mute:#b8aedf; --card:rgba(43,34,88,.8); --line:#b9a7ff; --sh:#7a5cff;
+  --bg1:#1b1540; --bg2:#2b1642; --bg3:#11213e; --rail:#4b4088; --butter:#ffe66e; --err:#ff8fb8;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{
+  margin:0;min-height:100%;color:var(--ink);
+  font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;
+  background:
+    radial-gradient(circle at 15% 8%,rgba(255,255,255,.55) 0 60px,transparent 61px),
+    radial-gradient(circle at 92% 22%,rgba(255,230,110,.45) 0 38px,transparent 39px),
+    linear-gradient(165deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+  background-attachment:fixed;
+}
+main{position:relative;max-width:480px;margin:0 auto;padding:22px 16px 48px}
+.login{position:absolute;top:22px;right:16px;font-family:"Jua",sans-serif;font-size:13px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;box-shadow:2px 2px 0 var(--sh)}
+.login:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--sh)}
+.pin{text-align:center;letter-spacing:.6em;padding-left:.6em!important}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.jua{font-family:"Jua","Gowun Dodum",sans-serif}
+.tag{display:inline-block;transform:rotate(-3deg);background:var(--butter);color:#2a2150;border:2px solid var(--line);border-radius:999px;padding:3px 14px;font-family:"Jua",sans-serif;font-size:14px;box-shadow:2px 2px 0 var(--sh)}
+h1{font-family:"Jua",sans-serif;font-weight:400;font-size:40px;line-height:1.1;margin:12px 0 6px;letter-spacing:-.02em}
+.status{margin:0 0 14px;color:var(--mute);font-size:15px;min-height:23px}
+.prizes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px;padding:0;list-style:none}
+.prizes li{font-family:"Jua",sans-serif;font-size:14px;border:2px solid var(--line);border-radius:999px;padding:2px 12px;background:var(--card);box-shadow:2px 2px 0 var(--sh)}
+.prizes li:nth-child(1){background:#ffd1e6;color:#2a2150}
+.prizes li:nth-child(2){background:#d9ccff;color:#2a2150}
+.prizes li:nth-child(3){background:#c7f3e4;color:#2a2150}
+.panel{background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid var(--line);border-radius:22px;padding:14px;box-shadow:4px 4px 0 var(--sh)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{position:relative;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:transparent;border:2px dashed var(--mute);border-radius:16px;padding:9px 10px;min-height:56px;cursor:pointer}
+.slot .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Jua",sans-serif;font-size:15px;border:2px solid var(--line)}
+.slot .nm{font-size:15px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.on{border-style:solid;border-color:var(--line);background:var(--card)}
+.slot.on .nm{font-family:"Jua",sans-serif;font-size:18px;color:var(--ink)}
+.slot.me{border-color:var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 35%,transparent)}
+.me-tag{position:absolute;top:-9px;right:8px;font-style:normal;font-family:"Jua",sans-serif;font-size:12px;background:var(--pink);color:#fff;border-radius:999px;padding:0 8px;border:2px solid var(--line)}
+.note{margin:12px 2px 0;font-size:14px;color:var(--mute);min-height:20px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.go{width:100%;margin-top:12px;font-family:"Jua",sans-serif;font-size:21px;color:var(--pink-ink);background:var(--pink);border:2px solid var(--line);border-radius:18px;padding:13px;box-shadow:4px 4px 0 var(--sh);transition:transform .08s,box-shadow .08s}
+.go:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sh)}
+.go:disabled{background:transparent;color:var(--mute);border-style:dashed;box-shadow:none;cursor:default}
+.ghost{font-family:"Jua",sans-serif;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:14px;padding:9px 14px}
+.ghost:disabled{opacity:.4}
+.tcell{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;width:100%;min-height:58px;padding:0 0 6px;background:transparent;border:0;color:var(--ink);font:inherit}
+.tcell .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Jua",sans-serif;font-size:15px;border:2px dashed var(--line)}
+.tcell small{font-size:11px;color:var(--mute);line-height:1}
+.crown{display:inline-block;margin-left:6px;font-family:"Jua",sans-serif;font-size:13px;background:var(--butter);color:#2a2150;border:2px solid var(--line);border-radius:999px;padding:0 8px;vertical-align:middle}
+.row{display:grid;grid-template-columns:repeat(8,1fr)}
+.top>div{display:flex;justify-content:center;align-items:flex-end;padding:0 1px 6px}
+.chip{display:flex;align-items:center;justify-content:center;width:100%;height:44px;overflow:hidden;font-family:"Jua",sans-serif;font-size:clamp(10px,2.7vw,13px);line-height:1.15;letter-spacing:-.04em;color:#fff;border-radius:10px;padding:0 2px;text-align:center;word-break:break-all;text-shadow:0 1px 0 rgba(0,0,0,.25);border:2px solid var(--line)}
+.chip.me{outline:3px solid var(--butter);outline-offset:1px}
+svg{display:block;width:100%;height:auto}
+.bot>div{display:flex;justify-content:center;padding:8px 1px 0}
+.res{display:grid;place-items:center;width:100%;min-height:50px;border:2px dashed var(--mute);border-radius:12px;font-family:"Jua",sans-serif;font-size:12px;line-height:1.3;text-align:center;color:var(--mute)}
+.res.show{animation:pop .4s cubic-bezier(.3,1.6,.5,1);border-style:solid;border-color:var(--line);color:var(--ink);background:var(--card)}
+.res.win{position:relative;background:var(--butter);color:#2a2150;box-shadow:2px 2px 0 var(--sh)}
+.res.win::after{content:"✨";position:absolute;top:-8px;right:-5px;font-size:13px;line-height:1}
+@keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.sub-btns{display:flex;gap:8px;margin-top:12px}
+.sub-btns .ghost{flex:1}
+.result{margin-top:16px}
+.result h2{font-family:"Jua",sans-serif;font-weight:400;font-size:22px;margin:0 0 10px}
+.result ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.result li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:transparent}
+.result li span{font-family:"Jua",sans-serif;font-size:15px;color:var(--mute)}
+.result li b{font-family:"Jua",sans-serif;font-weight:400;font-size:19px;text-align:right}
+.result li.w{box-shadow:3px 3px 0 var(--sh)}
+.result li.w1{background:#ffd1e6;color:#2a2150}.result li.w2{background:#d9ccff;color:#2a2150}.result li.w3{background:#c7f3e4;color:#2a2150}
+.result li.w span{color:#2a2150}
+.admin{margin-top:22px;padding:12px;border:2px dashed var(--mute);border-radius:18px}
+.admin p{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.admin .sub-btns{margin:0}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.shbg{position:absolute;inset:0;background:rgba(30,20,70,.45)}
+.shcard{position:relative;width:100%;max-width:480px;background:var(--bg1);border:2px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s ease-out}
+@keyframes up{from{opacity:0}to{opacity:1}}
+.shcard h2{font-family:"Jua",sans-serif;font-weight:400;font-size:22px;margin:0 0 4px}
+.shcard p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.shcard input{-webkit-user-select:text;user-select:text;touch-action:manipulation;width:100%;font:inherit;font-family:"Jua",sans-serif;font-size:20px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.proxy{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--ink)}
+.shcard .proxy input{width:20px;height:20px;padding:0;accent-color:var(--pink)}
+.shx{position:absolute;top:12px;right:14px;border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;padding:6px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;max-width:86%;background:var(--ink);color:var(--bg1);font-family:"Jua",sans-serif;font-size:15px;border-radius:999px;padding:10px 18px;text-align:center}
+@media (prefers-reduced-motion:reduce){.res.show,.shcard,.shake{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <button class="login" id="login" type="button">🔑 방장 로그인</button>
+  <header>
+    <span class="tag">🕊️ 세종17다락방</span><span class="crown" id="crown" hidden>👑 방장</span>
+    <h1>기도용사<br>사다리타기 🪜</h1>
+    <p class="status" id="status" aria-live="polite">불러오는 중…</p>
+    <ul class="prizes"><li>중보기도</li><li>시작기도</li><li>마무리기도</li></ul>
+  </header>
+
+  <section id="game" hidden>
+    <div class="panel">
+      <div class="row top" id="top"></div>
+      <svg id="svg" viewBox="0 0 400 420" aria-label="사다리"></svg>
+      <div class="row bot" id="bot"></div>
+    </div>
+    <p class="note" id="note"></p>
+    <div class="panel result" id="result"></div>
+  </section>
+  <p class="note" id="wait" hidden>방장이 판을 여는 중이에요. 잠시 후 다시 열어 주세요 🙏</p>
+
+  <section class="admin" id="admin" hidden>
+    <p>방장 전용 메뉴예요. 비어 있는 번호를 눌러 다른 사람 대신 이름을 입력하거나, 입력된 이름을 고치고 비울 수 있어요. 아래 버튼은 두 번 눌러야 실행돼요.</p>
+    <div class="sub-btns"><button class="ghost" id="wipe">새 판 시작 (전부 초기화)</button></div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="shbg" id="shbg"></div>
+  <div class="shcard" role="dialog" aria-modal="true">
+    <button class="shx" id="shx" aria-label="닫기">✕</button>
+    <h2 id="shT"></h2>
+    <p id="shP"></p>
+    <input id="shI" type="text" maxlength="6" autocomplete="off" placeholder="이름을 입력하세요" aria-label="이름">
+    <label class="proxy" id="shPx" hidden><input type="checkbox" id="shPc"> 다른 사람 대신 입력하기 (방장)</label>
+    <button class="go" id="shOk">사다리 타기 🎀</button>
+    <div class="sub-btns"><button class="ghost" id="shDel">자리 비우기</button></div>
+  </div>
+</div>
+<div class="sheet" id="pinSheet" hidden>
+  <div class="shbg" id="pinBg"></div>
+  <div class="shcard" role="dialog" aria-modal="true">
+    <button class="shx" id="pinX" aria-label="닫기">✕</button>
+    <h2>방장 로그인</h2>
+    <p>비밀번호 4자리를 입력하면 바로 들어가요.</p>
+    <input id="pinI" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="비밀번호 4자리">
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  /* ★★★ 여기에 Firebase Realtime Database 주소를 붙여넣으세요 (따옴표 안, 끝에 / 없이) ★★★
+     예) "https://my-project-default-rtdb.asia-southeast1.firebasedatabase.app"
+     비워 두면 이 기기에서만 저장되는 체험 모드로 동작해요. */
+  var FIREBASE_URL="";
+  var N=8,L=12,W=400,H=420,DUR=2600,FB=1017,offline=false,localMode=false;
+  var COLORS=["#ff4d94","#ff8a2a","#e0a000","#14b480","#2d9cf0","#7c5cff","#c64bf0","#f0584d"];
+  var PRIZES=["중보기도","시작기도","마무리기도"],LEADER="순장님";
+  var LBL={"중보기도":"중보<br>기도","시작기도":"시작<br>기도","마무리기도":"마무리<br>기도","다음기회에":"다음<br>기회에"};
+  var $=function(i){return document.getElementById(i)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+  var db=null,uid=null,canWrite=true,isOwner=false,platOwner=false,pinOwner=false,PIN="1007";
+  try{pinOwner=localStorage.getItem("s17-owner")==="1"}catch(e){}
+  isOwner=pinOwner;
+  var sheetAt=0,pinAt=0;
+  function focusIn(id){
+    var e=$(id);try{e.focus()}catch(x){}
+    [120,350,700].forEach(function(t){setTimeout(function(){if(!e.offsetParent)return;if(document.activeElement!==e){try{e.focus()}catch(x){}}},t)});
+  }
+  var slots=[],runs=[],game=null,loaded=0,seedKey=null,B=null,P=[],LEN=[],raf=0,sheetIdx=-1,busy=false,toastT=0;
+  for(var q=0;q<N;q++){slots.push(null);runs.push(null)}
+
+  function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2600)}
+  function mine(){for(var i=0;i<N;i++)if(slots[i]&&uid&&slots[i].uid===uid)return i;return -1}
+  function filled(){return slots.slice(1).filter(Boolean).length}
+
+  /* ---------- 시드 기반 사다리 ---------- */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function xx(c){return W/N*(c+.5)}
+  function yy(k){return 34+k*((H-68)/(L-1))}
+  function build(seed){
+    var r=rng(seed),rungs=[],k,c;
+    for(k=0;k<L;k++){var row=[];for(c=0;c<N-1;c++)row.push(!(c>0&&row[c-1])&&r()<.5);rungs.push(row)}
+    for(c=0;c<N-1;c++){
+      var has=rungs.some(function(w){return w[c]}),n=0;
+      while(!has&&n++<80){k=Math.floor(r()*L);if(!(c>0&&rungs[k][c-1])&&!(c<N-2&&rungs[k][c+1])){rungs[k][c]=true;has=true}}
+    }
+    var ds=[],ends=[],inv=[];
+    for(var s=0;s<N;s++){
+      var col=s,p=[[xx(col),0]];
+      for(k=0;k<L;k++){
+        if(col>0&&rungs[k][col-1]){p.push([xx(col),yy(k)],[xx(col-1),yy(k)]);col--}
+        else if(col<N-1&&rungs[k][col]){p.push([xx(col),yy(k)],[xx(col+1),yy(k)]);col++}
+      }
+      p.push([xx(col),H]);
+      ds.push("M"+p.map(function(a){return a[0].toFixed(1)+" "+a[1].toFixed(1)}).join(" L"));ends.push(col);inv[col]=s;
+    }
+    /* 1번(유동균 순장님)은 항상 중보기도, 나머지 7자리 중 시작기도 1·마무리기도 1을 무작위 배정 */
+    var res=[],oth=[];
+    for(s=1;s<N;s++)oth.push(ends[s]);
+    for(var i=oth.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=oth[i];oth[i]=oth[j];oth[j]=t}
+    for(i=0;i<N;i++)res[i]="다음기회에";
+    res[ends[0]]="중보기도";res[oth[0]]="시작기도";res[oth[1]]="마무리기도";
+    return {rungs:rungs,res:res,ds:ds,ends:ends,inv:inv};
+  }
+  function drawLadder(){
+    var s="",k,c,i;
+    for(c=0;c<N;c++)s+='<line x1="'+xx(c)+'" y1="0" x2="'+xx(c)+'" y2="'+H+'" stroke="var(--rail)" stroke-width="4" stroke-linecap="round"/>';
+    for(k=0;k<L;k++)for(c=0;c<N-1;c++)if(B.rungs[k][c])s+='<line x1="'+xx(c)+'" y1="'+yy(k)+'" x2="'+xx(c+1)+'" y2="'+yy(k)+'" stroke="var(--rail)" stroke-width="4" stroke-linecap="round"/>';
+    for(i=0;i<N;i++)s+='<path d="'+B.ds[i]+'" fill="none" stroke="'+COLORS[i]+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+    var svg=$("svg");svg.innerHTML=s;
+    P=svg.querySelectorAll("path");LEN=[];
+    for(i=0;i<N;i++){LEN.push(P[i].getTotalLength());P[i].style.strokeDasharray=LEN[i];P[i].style.strokeDashoffset=LEN[i]}
+    var bot=$("bot");bot.textContent="";
+    for(i=0;i<N;i++){var d=el("div");d.append(el("div","res","?"));bot.append(d)}
+    for(i=0;i<N;i++)runs[i]=null;
+  }
+
+  /* ---------- 애니메이션 / 실시간 동기화 ---------- */
+  function syncRuns(){
+    if(!B)return;
+    var need=false;
+    for(var n=0;n<N;n++){
+      var s=slots[n],r=runs[n];
+      if(!s){if(r){runs[n]=null;P[n].style.strokeDashoffset=LEN[n]}continue}
+      if(!r||r.ts!==s.ts){
+        var old=!s.ts||Date.now()-s.ts>8000;
+        r={ts:s.ts,t0:performance.now(),done:old};
+        runs[n]=r;
+        P[n].style.strokeDashoffset=old?0:LEN[n];
+      }
+      if(!r.done)need=true;
+    }
+    refreshBottom();renderSummary();
+    if(need){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+  }
+  function loop(){
+    var now=performance.now(),active=false;
+    for(var n=0;n<N;n++){
+      var r=runs[n];if(!r||r.done)continue;
+      var p=Math.min(1,Math.max(0,(now-r.t0)/DUR));
+      P[n].style.strokeDashoffset=LEN[n]*(1-p);
+      if(p>=1){r.done=true;refreshBottom();renderSummary()}else active=true;
+    }
+    if(active)raf=requestAnimationFrame(loop);
+  }
+  function refreshBottom(){
+    var bot=$("bot");
+    for(var f=0;f<N;f++){
+      var cell=bot.children[f].firstChild,n=B.inv[f],r=runs[n];
+      var v=(r&&r.done&&slots[n])?B.res[f]:"?";
+      if(cell.dataset.v===v)continue;
+      cell.dataset.v=v;
+      if(v==="?"){cell.className="res";cell.textContent="?"}
+      else{cell.innerHTML=LBL[v];cell.className="res show"+(PRIZES.indexOf(v)>-1?" win":"")}
+    }
+  }
+  function renderSummary(){
+    var box=$("result");box.textContent="";
+    box.append(el("h2",null,"🙏 오늘의 기도용사"));
+    var ul=el("ul"),rest=[],g={};
+    PRIZES.forEach(function(p){g[p]=[]});
+    for(var n=0;n<N;n++){
+      var r=runs[n];if(!slots[n]||!r||!r.done)continue;
+      var res=B.res[B.ends[n]];
+      if(g[res])g[res].push(slots[n].name);else rest.push(slots[n].name);
+    }
+    PRIZES.forEach(function(p,i){
+      var li=el("li","w w"+(i+1));
+      li.append(el("span",null,p),el("b",null,g[p].length?g[p].join(", "):"아직 공개 전"));ul.append(li);
+    });
+    var li2=el("li");li2.append(el("span",null,"다음기회에"),el("b",null,rest.length?rest.join(", "):"–"));ul.append(li2);
+    box.append(ul);
+  }
+
+  /* ---------- 상단 번호/이름 ---------- */
+  function renderTop(){
+    var top=$("top"),m=mine();top.textContent="";
+    for(var i=0;i<N;i++){
+      var s=slots[i],b=el("button","tcell");b.type="button";
+      if(i===0){
+        var lc=el("span","chip leader");lc.style.background=COLORS[0];lc.append(LEADER);b.append(lc);
+      }else if(s){
+        var ch=el("span","chip"+(i===m?" me":""),s.name);ch.style.background=COLORS[i];b.append(ch);
+      }else{
+        var nm=el("span","num",i+1);nm.style.background=COLORS[i];b.append(nm,el("small",null,"＋ 입력"));
+      }
+      b.onclick=(function(k){return function(){openSheet(k)}})(i);
+      top.append(b);
+    }
+  }
+  function render(){
+    if(loaded!==3)return;
+    $("crown").hidden=!isOwner;
+    $("admin").hidden=!isOwner;
+    var has=!!(game&&game.seed),sd=has?game.seed:FB;
+    slots[0]=has?{name:LEADER,uid:"__leader__",ts:game.createdAt||1}:null;
+    $("game").hidden=false;$("wait").hidden=true;
+    $("status").textContent=offline?"연결하지 못했어요. 새로고침해 주세요.":(has?filled()+"/"+(N-1)+"명 참여 · 이름을 입력하면 바로 결과가 공개돼요"+(localMode?" (이 기기 전용)":""):"판을 준비하고 있어요…");
+    if(seedKey!==sd){seedKey=sd;B=build(sd);drawLadder()}
+    renderTop();syncRuns();
+    $("note").textContent=offline?"지금은 보기만 가능해요.":!canWrite?"보기 전용이에요.":(mine()<0?"위에서 비어 있는 번호(2~8번)를 눌러 이름을 입력하면 바로 사다리를 타요!":"내 자리는 바꿀 수 없어요. 이름만 수정할 수 있어요.");
+  }
+
+  /* ---------- 입력 시트 ---------- */
+  function openSheet(i){
+    if(i===0){toast("1번 자리는 "+LEADER+" 고정이에요 🙏");return}
+    if(!canWrite)return;
+    var s=slots[i],m=mine(),other=s&&s.uid!==uid;
+    if(other&&!isOwner){toast("이미 다른 친구가 골랐어요 🙈");return}
+    if(!s&&m>=0&&!isOwner){toast("이미 "+(m+1)+"번 자리를 골랐어요. 한 사람당 한 번만 탈 수 있어요 🙏");return}
+    sheetIdx=i;
+    $("shT").textContent=(i+1)+"번 자리";
+    $("shP").textContent=other?"방장 권한으로 이름을 고치거나 자리를 비울 수 있어요.":(s?"이름만 고칠 수 있어요. 결과는 그대로예요.":"이름을 입력하면 바로 사다리를 타고, 결과가 모두에게 보여요.");
+    $("shPx").hidden=!(isOwner&&!s);$("shPc").checked=m>=0;
+    $("shOk").textContent=s?"이름 저장":"사다리 타기 🎀";
+    $("shI").value=s?s.name:"";
+    $("shDel").hidden=!(s&&isOwner);
+    $("sheet").hidden=false;sheetAt=Date.now();
+    focusIn("shI");
+  }
+  function closeSheet(){$("sheet").hidden=true;sheetIdx=-1}
+  async function ensureGame(){
+    if(game&&game.seed)return;
+    var ref=db.doc("game/state"),r=await ref.acquire({holder:uid||"anon",ttlMs:5000});
+    if(!r.acquired)return;
+    var cur=await ref.get();
+    if(cur.exists&&cur.data().seed)return;
+    await ref.set({seed:Math.floor(Math.random()*2147483646)+1,createdAt:Date.now()});
+  }
+  async function claim(){
+    if(busy||sheetIdx<0)return;
+    var name=$("shI").value.trim().slice(0,6),i=sheetIdx;
+    if(!name){toast("이름을 입력해 주세요");return}
+    busy=true;
+    try{
+      var m=mine(),proxy=isOwner&&!slots[i]&&$("shPc").checked;
+      if(!slots[i]&&!proxy&&m>=0){toast("한 사람당 한 번만 탈 수 있어요");return}
+      await ensureGame();
+      var ref=db.doc("slots/"+(i+1)),r=await ref.acquire({holder:uid||"anon",ttlMs:3000});
+      if(!r.acquired){toast("다른 친구가 입력 중이에요. 잠시 후 다시!");return}
+      var cur=await ref.get(),d=cur.exists?cur.data():null;
+      if(d&&d.name&&d.uid!==uid&&!isOwner){toast("방금 다른 친구가 골랐어요 🙈");return}
+      await ref.set({n:i+1,name:name,uid:(d&&d.name)?d.uid:(proxy?"proxy":(uid||"anon")),ts:(d&&d.name&&d.ts)?d.ts:Date.now()});
+      closeSheet();
+    }catch(e){toast("저장하지 못했어요. 잠시 후 다시 시도해 주세요")}
+    finally{busy=false}
+  }
+  async function clearSlot(){
+    if(busy||sheetIdx<0)return;busy=true;
+    try{await db.doc("slots/"+(sheetIdx+1)).delete();closeSheet()}
+    catch(e){toast("비우지 못했어요")}
+    finally{busy=false}
+  }
+
+  /* ---------- 방장 ---------- */
+  var armed=0;
+  $("wipe").onclick=async function(){
+    var b=$("wipe");
+    if(!armed){b.textContent="한 번 더 누르면 모두 지워져요";armed=setTimeout(function(){armed=0;b.textContent="새 판 시작 (전부 초기화)"},3000);return}
+    clearTimeout(armed);armed=0;b.textContent="새 판 시작 (전부 초기화)";
+    try{
+      for(var i=1;i<=N;i++)await db.doc("slots/"+i).delete();
+      await db.doc("game/state").set({seed:Math.floor(Math.random()*2147483646)+1,createdAt:Date.now()});
+      toast("새 판이 시작됐어요 ✨");
+    }catch(e){toast("실패했어요")}
+  };
+
+  /* ---------- 방장 로그인 (비밀번호 4자리) ---------- */
+  function setOwner(){
+    isOwner=platOwner||pinOwner;
+    $("login").textContent=pinOwner?"🔓 방장 로그아웃":"🔑 방장 로그인";
+    $("login").hidden=platOwner&&!pinOwner;
+    render();
+  }
+  function openPin(){
+    $("pinI").value="";$("pinSheet").hidden=false;pinAt=Date.now();
+    focusIn("pinI");
+  }
+  function closePin(){$("pinSheet").hidden=true}
+  $("login").onclick=function(){
+    if(pinOwner){
+      pinOwner=false;try{localStorage.removeItem("s17-owner")}catch(e){}
+      setOwner();toast("방장 모드를 껐어요");return;
+    }
+    openPin();
+  };
+  $("pinBg").onclick=function(){if(Date.now()-pinAt>400)closePin()};$("pinX").onclick=closePin;
+  $("pinI").addEventListener("input",function(){
+    var v=this.value.replace(/\D/g,"").slice(0,4);this.value=v;
+    if(v.length<4)return;
+    if(v===PIN){
+      pinOwner=true;try{localStorage.setItem("s17-owner","1")}catch(e){}
+      closePin();setOwner();toast("방장으로 입장했어요 👑");
+    }else{
+      var i=this;i.value="";i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake");
+      toast("비밀번호가 맞지 않아요");
+    }
+  });
+
+  /* ---------- 단독 실행용 저장소 (Claude 밖에서 열 때, 이 기기/브라우저에만 저장) ---------- */
+  function makeLocal(){
+    var KEY="s17-local-db",subs=[],mem={};
+    try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+    function fire(){subs.forEach(function(f){f()})}
+    window.addEventListener("storage",function(e){
+      if(e.key===KEY){try{mem=JSON.parse(e.newValue)||{}}catch(x){mem={}}fire()}
+    });
+    function snap(path){var v=mem[path];return {exists:v!==undefined,id:path.split("/").pop(),data:function(){return v}}}
+    return {
+      doc:function(path){return {
+        get:async function(){return snap(path)},
+        set:async function(d){mem[path]=d;save();fire()},
+        delete:async function(){delete mem[path];save();fire()},
+        acquire:async function(){return {acquired:true}},
+        onSnapshot:function(cb){var f=function(){cb(snap(path))};subs.push(f);setTimeout(f,0)}
+      }},
+      collection:function(name){return {onSnapshot:function(cb){
+        var f=function(){
+          var docs=Object.keys(mem).filter(function(k){return k.indexOf(name+"/")===0&&k.split("/").length===2}).map(snap);
+          cb({docs:docs});
+        };
+        subs.push(f);setTimeout(f,0);
+      }}}
+    };
+  }
+
+  /* ---------- 모든 기기 실시간 공유 저장소 (Firebase Realtime Database REST) ---------- */
+  function makeFirebase(){
+    var base=FIREBASE_URL.replace(/\/+$/,""),ROOT="s17";
+    function url(path){return base+"/"+ROOT+"/"+path+".json"}
+    function snap(path,v){return {exists:v!==null&&v!==undefined,id:path.split("/").pop(),data:function(){return v}}}
+    function watch(path,cb){
+      var busy=false;
+      function refresh(){
+        if(busy)return;busy=true;
+        fetch(url(path),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){busy=false;cb(v)}).catch(function(){busy=false});
+      }
+      refresh();
+      try{
+        var es=new EventSource(url(path));
+        es.addEventListener("put",refresh);es.addEventListener("patch",refresh);
+      }catch(e){}
+      setInterval(refresh,8000);
+    }
+    return {
+      doc:function(path){return {
+        get:async function(){var r=await fetch(url(path),{cache:"no-store"});if(!r.ok)throw new Error("get");return snap(path,await r.json())},
+        set:async function(d){var r=await fetch(url(path),{method:"PUT",body:JSON.stringify(d)});if(!r.ok)throw new Error("set")},
+        delete:async function(){var r=await fetch(url(path),{method:"DELETE"});if(!r.ok)throw new Error("del")},
+        acquire:async function(){return {acquired:true}},
+        onSnapshot:function(cb){watch(path,function(v){cb(snap(path,v))})}
+      }},
+      collection:function(name){return {onSnapshot:function(cb){
+        watch(name,function(v){
+          var docs=[];
+          if(Array.isArray(v)){v.forEach(function(x,i){if(x)docs.push(snap(name+"/"+i,x))})}
+          else if(v&&typeof v==="object"){Object.keys(v).forEach(function(k){if(v[k])docs.push(snap(name+"/"+k,v[k]))})}
+          cb({docs:docs});
+        });
+      }}}
+    };
+  }
+
+  /* ---------- 연결 ---------- */
+  async function init(){
+    /* 접속 즉시 사다리 화면을 먼저 보여줌 (누구나 동일한 화면) */
+    seedKey=FB;B=build(FB);drawLadder();renderTop();renderSummary();$("game").hidden=false;$("wait").hidden=true;$("status").textContent="불러오는 중…";
+    $("shbg").onclick=function(){if(Date.now()-sheetAt>400)closeSheet()};$("shx").onclick=closeSheet;
+    ["shI","pinI"].forEach(function(id){var e=$(id);e.addEventListener("touchend",function(){e.focus()});e.addEventListener("click",function(){e.focus()})});
+    $("shOk").onclick=claim;$("shDel").onclick=clearSlot;
+    $("shI").addEventListener("keydown",function(e){if(e.key==="Enter")claim()});
+    var slow=setTimeout(function(){if(loaded!==3)$("status").textContent="연결이 조금 늦어지고 있어요…"},10000);
+    try{
+      if(!window.claude)throw 0;
+      var us=await window.claude.use("user");
+      db=await window.claude.use("db");
+      if(us){
+        try{uid=await us.id()}catch(e){}
+        try{platOwner=!!(await us.isOwner())}catch(e){}
+        isOwner=platOwner||pinOwner;
+      }
+    }catch(e){}
+    if(!db){if(FIREBASE_URL){db=makeFirebase()}else{db=makeLocal();localMode=true}}
+    if(!db){clearTimeout(slow);offline=true;canWrite=false;loaded=3;render();return}
+    if(!uid){
+      /* 로그인 없이 이용: 이 기기용 임시 ID */
+      try{uid=localStorage.getItem("s17-uid");if(!uid){uid="g"+Math.random().toString(36).slice(2,12);localStorage.setItem("s17-uid",uid)}}
+      catch(e){uid="g"+Math.random().toString(36).slice(2,12)}
+    }
+    setOwner();
+    db.collection("slots").onSnapshot(function(snap){
+      for(var i=0;i<N;i++)slots[i]=null;
+      snap.docs.forEach(function(d){var n=parseInt(d.id,10),v=d.data();if(n>=2&&n<=N&&v&&v.name)slots[n-1]={name:String(v.name),uid:v.uid,ts:v.ts||0}});
+      loaded|=1;render();
+    },function(){$("status").textContent="데이터를 불러오지 못했어요."});
+    db.doc("game/state").onSnapshot(function(s){
+      var first=!(loaded&2);
+      game=s.exists?s.data():null;loaded|=2;
+      if(first&&!(game&&game.seed)&&canWrite)ensureGame().catch(function(){});
+      if(loaded===3)clearTimeout(slow);
+      render();
+    },function(){});
+  }
+  init();
+})();
+</script>
+</body>
+</html>
