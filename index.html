@@ -406,16 +406,35 @@ svg{display:block;width:100%;height:auto}
   }
 
   /* ---------- 방장 ---------- */
-  var armed=0;
+  var armed=0,wiping=false;
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  async function retry(fn){
+    var last;
+    for(var t=0;t<3;t++){try{return await fn()}catch(e){last=e;await sleep(500*(t+1))}}
+    throw last;
+  }
   $("wipe").onclick=async function(){
-    var b=$("wipe");
-    if(!armed){b.textContent="한 번 더 누르면 모두 지워져요";armed=setTimeout(function(){armed=0;b.textContent="새 판 시작 (전부 초기화)"},3000);return}
-    clearTimeout(armed);armed=0;b.textContent="새 판 시작 (전부 초기화)";
+    var b=$("wipe"),LBL0="새 판 시작 (전부 초기화)";
+    if(wiping)return;
+    if(!armed){b.textContent="한 번 더 누르면 모두 지워져요";armed=setTimeout(function(){armed=0;b.textContent=LBL0},3000);return}
+    clearTimeout(armed);armed=0;b.textContent=LBL0;
+    if(!db||loaded!==3){toast("아직 불러오는 중이에요. 잠시 후 다시 눌러 주세요");return}
+    wiping=true;b.disabled=true;b.textContent="새 판 만드는 중…";
+    var game0={seed:Math.floor(Math.random()*2147483646)+1,createdAt:Date.now()};
     try{
-      for(var i=1;i<=N;i++)await db.doc("slots/"+i).delete();
-      await db.doc("game/state").set({seed:Math.floor(Math.random()*2147483646)+1,createdAt:Date.now()});
+      if(db.reset){
+        /* 요청 1번으로 한꺼번에 초기화 (중간에 일부만 지워지는 문제 방지) */
+        await retry(function(){return db.reset({"game/state":game0})});
+      }else{
+        for(var i=2;i<=N;i++){
+          if(!slots[i-1])continue;
+          await retry((function(k){return function(){return db.doc("slots/"+k).delete()}})(i));
+        }
+        await retry(function(){return db.doc("game/state").set(game0)});
+      }
       toast("새 판이 시작됐어요 ✨");
-    }catch(e){toast("실패했어요")}
+    }catch(e){toast("새 판을 만들지 못했어요. 인터넷 확인 후 다시 눌러 주세요")}
+    finally{wiping=false;b.disabled=false;b.textContent=LBL0}
   };
 
   /* ---------- 방장 로그인 (비밀번호 4자리) ---------- */
@@ -461,6 +480,7 @@ svg{display:block;width:100%;height:auto}
     });
     function snap(path){var v=mem[path];return {exists:v!==undefined,id:path.split("/").pop(),data:function(){return v}}}
     return {
+      reset:async function(map){mem=map;save();fire()},
       doc:function(path){return {
         get:async function(){return snap(path)},
         set:async function(d){mem[path]=d;save();fire()},
@@ -553,10 +573,15 @@ svg{display:block;width:100%;height:auto}
     }
     async function pub(op){
       op.a="s17";
-      var body=JSON.stringify(op);
-      var r=await fetch(BASE,{method:"POST",body:body});
-      if(!r.ok)throw new Error("pub");
-      var m=await r.json();addMsg(m);rebuild();
+      var body=JSON.stringify(op),last;
+      for(var t=0;t<3;t++){
+        try{
+          var r=await fetch(BASE,{method:"POST",body:body});
+          if(!r.ok)throw new Error("pub");
+          var m=await r.json();addMsg(m);rebuild();return;
+        }catch(e){last=e;await new Promise(function(x){setTimeout(x,600*(t+1))})}
+      }
+      throw last;
     }
     async function boot(){
       if(booted)return;
@@ -581,6 +606,7 @@ svg{display:block;width:100%;height:auto}
     }
     boot();
     return {
+      reset:async function(map){await pub({t:"snap",v:map})},
       doc:function(path){return {
         get:async function(){try{await poll()}catch(e){}return snap(path)},
         set:async function(d,o){await pub({t:"set",p:path,v:d,n:(o&&o.ifAbsent)?1:0})},
