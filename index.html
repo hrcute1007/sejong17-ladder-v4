@@ -121,7 +121,10 @@ svg{display:block;width:100%;height:auto}
 .shcard input{-webkit-user-select:text;user-select:text;touch-action:manipulation;width:100%;font:inherit;font-family:"Jua",sans-serif;font-size:20px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
 .proxy{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--ink)}
 .shcard .proxy input{width:20px;height:20px;padding:0;accent-color:var(--pink)}
-.alt{display:block;margin:8px auto 0;border:0;background:transparent;color:var(--mute);font-size:13px;text-decoration:underline;padding:4px 8px}
+.kk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;border:2px dashed var(--mute);border-radius:14px;font-size:13px;color:var(--mute)}
+.kk button{font-family:"Jua",sans-serif;font-size:13px;color:var(--ink);background:var(--butter);border:2px solid var(--line);border-radius:999px;padding:2px 10px}
+.kk #kkX{margin-left:auto;background:transparent;border:0;color:var(--mute);font-size:16px;padding:2px 6px}
+.alt{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--ink);font-size:14px;text-decoration:underline;padding:4px 8px}
 .shx{position:absolute;top:12px;right:14px;border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;padding:6px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;max-width:86%;background:var(--ink);color:var(--bg1);font-family:"Jua",sans-serif;font-size:15px;border-radius:999px;padding:10px 18px;text-align:center}
 @media (prefers-reduced-motion:reduce){.res.show,.shcard,.shake{animation:none}}
@@ -134,6 +137,7 @@ svg{display:block;width:100%;height:auto}
     <span class="tag">🕊️ 세종17다락방</span><span class="crown" id="crown" hidden>👑 방장</span>
     <h1>기도용사<br>사다리타기 🪜</h1>
     <p class="status" id="status" aria-live="polite">불러오는 중…</p>
+    <div class="kk" id="kk" hidden><span>카카오톡 안에서 입력이 잘 안 되면</span><button type="button" id="kkGo">브라우저로 열기</button><button type="button" id="kkX" aria-label="닫기">✕</button></div>
     <ul class="prizes"><li>중보기도</li><li>시작기도</li><li>마무리기도</li></ul>
   </header>
 
@@ -180,10 +184,10 @@ svg{display:block;width:100%;height:auto}
 
 <script>
 (function(){
-  /* ★★★ 여기에 Firebase Realtime Database 주소를 붙여넣으세요 (따옴표 안, 끝에 / 없이) ★★★
-     예) "https://my-project-default-rtdb.asia-southeast1.firebasedatabase.app"
-     비워 두면 이 기기에서만 저장되는 체험 모드로 동작해요. */
+  /* 설정 없이 바로 동작: 별도 가입/주소 입력 없이 모든 기기가 같은 판을 실시간으로 공유해요.
+     (선택) 더 오래 보관하고 싶을 때만 Firebase Realtime Database 주소를 아래에 넣으세요. 예) "https://xxx-default-rtdb.firebasedatabase.app" */
   var FIREBASE_URL="";
+  var ROOM="s17-m6uk89qqc2k5hjnjw2";   /* 우리 모임 전용 공유 방 이름 (바꾸면 새 방이 돼요) */
   var N=8,L=12,W=400,H=420,DUR=2600,FB=1017,offline=false,localMode=false;
   var COLORS=["#ff4d94","#ff8a2a","#e0a000","#14b480","#2d9cf0","#7c5cff","#c64bf0","#f0584d"];
   var PRIZES=["중보기도","시작기도","마무리기도"],LEADER="순장님";
@@ -195,9 +199,21 @@ svg{display:block;width:100%;height:auto}
   try{pinOwner=localStorage.getItem("s17-owner")==="1"}catch(e){}
   isOwner=pinOwner;
   var sheetAt=0,pinAt=0;
-  function focusIn(id){
-    var e=$(id);try{e.focus()}catch(x){}
-    setTimeout(function(){if(document.activeElement===document.body){try{e.focus()}catch(x){}}},300);
+  var TOUCH=("ontouchstart" in window)||(navigator.maxTouchPoints>0);
+  function vh(){return (window.visualViewport&&window.visualViewport.height)||window.innerHeight}
+  function focusIn(id,box){
+    var e=$(id),h0=vh(),n=0;
+    try{e.focus()}catch(x){}
+    if(!TOUCH)return;
+    function chk(){
+      if(!$(box).classList.contains("open")||e.value!=="")return;
+      var up=vh()<h0-80;                       /* 키보드가 올라와 화면이 줄었는지 */
+      if(up&&document.activeElement===e)return;
+      if(n++>=3)return;
+      try{e.blur();e.focus()}catch(x){}
+      setTimeout(chk,350);
+    }
+    setTimeout(chk,300);
   }
   var slots=[],runs=[],game=null,loaded=0,seedKey=null,B=null,P=[],LEN=[],raf=0,sheetIdx=-1,busy=false,toastT=0;
   for(var q=0;q<N;q++){slots.push(null);runs.push(null)}
@@ -349,7 +365,7 @@ svg{display:block;width:100%;height:auto}
     $("shI").value=s?s.name:"";
     $("shDel").hidden=!(s&&isOwner);
     $("sheet").classList.add("open");sheetAt=Date.now();
-    focusIn("shI");
+    focusIn("shI","sheet");
   }
   function closeSheet(){$("sheet").classList.remove("open");sheetIdx=-1}
   async function ensureGame(){
@@ -358,7 +374,7 @@ svg{display:block;width:100%;height:auto}
     if(!r.acquired)return;
     var cur=await ref.get();
     if(cur.exists&&cur.data().seed)return;
-    await ref.set({seed:Math.floor(Math.random()*2147483646)+1,createdAt:Date.now()});
+    await ref.set({seed:Math.floor(Math.random()*2147483646)+1,createdAt:Date.now()},{ifAbsent:true});
   }
   async function claim(){
     if(busy||sheetIdx<0)return;
@@ -374,7 +390,10 @@ svg{display:block;width:100%;height:auto}
       if(!r.acquired){toast("다른 친구가 입력 중이에요. 잠시 후 다시!");return}
       var cur=await ref.get(),d=cur.exists?cur.data():null;
       if(d&&d.name&&d.uid!==uid&&!isOwner){toast("방금 다른 친구가 골랐어요 🙈");return}
-      await ref.set({n:i+1,name:name,uid:(d&&d.name)?d.uid:(proxy?"proxy":(uid||"anon")),ts:(d&&d.name&&d.ts)?d.ts:Date.now()});
+      var want=(d&&d.name)?d.uid:(proxy?"proxy":(uid||"anon"));
+      await ref.set({n:i+1,name:name,uid:want,ts:(d&&d.name&&d.ts)?d.ts:Date.now()});
+      var after=await ref.get();
+      if(after.exists&&after.data().uid!==want){toast("방금 다른 친구가 먼저 골랐어요 🙈");closeSheet();return}
       closeSheet();
     }catch(e){toast("저장하지 못했어요. 잠시 후 다시 시도해 주세요")}
     finally{busy=false}
@@ -408,7 +427,7 @@ svg{display:block;width:100%;height:auto}
   }
   function openPin(){
     $("pinI").value="";$("pinSheet").classList.add("open");pinAt=Date.now();
-    focusIn("pinI");
+    focusIn("pinI","pinSheet");
   }
   function closePin(){$("pinSheet").classList.remove("open")}
   $("login").onclick=function(){
@@ -496,6 +515,89 @@ svg{display:block;width:100%;height:auto}
     };
   }
 
+  /* ---------- 설정 없는 실시간 공유 (ntfy.sh 공개 메시지 서버, 가입 불필요) ----------
+     모든 변경을 "메시지"로 보내고, 모든 기기가 같은 순서로 다시 계산해서 같은 화면을 만들어요.
+     서버 보관은 약 12시간이라, 기기마다 마지막 기록을 저장해 두었다가 서버가 비어 있으면 되살려요. */
+  function makeNtfy(){
+    var BASE="https://ntfy.sh/"+ROOM,SNAP="s17-snap",log=[],seen={},st={},subs=[],ready=false,booted=false;
+    function addMsg(m){
+      if(!m||m.event!=="message"||!m.id||seen[m.id])return false;
+      seen[m.id]=1;log.push(m);return true;
+    }
+    function apply(m){
+      var op;try{op=JSON.parse(m.message)}catch(e){return}
+      if(!op||op.a!=="s17")return;
+      if(op.t==="snap"){st=op.v&&typeof op.v==="object"?op.v:{};return}
+      if(op.t==="del"){delete st[op.p];return}
+      if(op.t==="set"&&op.v){
+        var ex=st[op.p];
+        if(op.p.indexOf("slots/")===0&&ex&&ex.uid!==op.v.uid)return;   /* 먼저 고른 사람이 우선 */
+        if(op.n&&ex)return;                                            /* 이미 있으면 만들지 않음 */
+        st[op.p]=op.v;
+      }
+    }
+    function rebuild(){
+      log.sort(function(a,b){return a.time!==b.time?a.time-b.time:(a.id<b.id?-1:1)});
+      st={};log.forEach(apply);
+      if(Object.keys(st).length){try{localStorage.setItem(SNAP,JSON.stringify({t:Date.now(),st:st}))}catch(e){}}
+      if(ready)notify();
+    }
+    function snap(path){var v=st[path];return {exists:v!==undefined,id:path.split("/").pop(),data:function(){return v}}}
+    function notify(){subs.forEach(function(f){f()})}
+    async function poll(){
+      var r=await fetch(BASE+"/json?poll=1&since=all",{cache:"no-store"});
+      if(!r.ok)throw new Error("poll");
+      var t=await r.text(),ch=false;
+      t.split("\n").forEach(function(l){l=l.trim();if(!l)return;try{if(addMsg(JSON.parse(l)))ch=true}catch(e){}});
+      if(ch||!ready)rebuild();
+    }
+    async function pub(op){
+      op.a="s17";
+      var body=JSON.stringify(op);
+      var r=await fetch(BASE,{method:"POST",body:body});
+      if(!r.ok)throw new Error("pub");
+      var m=await r.json();addMsg(m);rebuild();
+    }
+    async function boot(){
+      if(booted)return;
+      try{await poll()}catch(e){setTimeout(boot,3000);return}
+      booted=true;
+      try{
+        if(!log.length){
+          var sv=JSON.parse(localStorage.getItem(SNAP)||"null");
+          if(sv&&sv.st&&Object.keys(sv.st).length&&Date.now()-sv.t<30*864e5){await pub({t:"snap",v:sv.st})}
+        }else{
+          var newest=log.reduce(function(a,m){return Math.max(a,m.time)},0);
+          if(Date.now()/1000-newest>6*3600&&Object.keys(st).length){await pub({t:"snap",v:st})}
+        }
+      }catch(e){}
+      ready=true;notify();
+      try{
+        var es=new EventSource(BASE+"/sse?since=all");
+        es.onmessage=function(ev){try{if(addMsg(JSON.parse(ev.data)))rebuild()}catch(e){}};
+      }catch(e){}
+      setInterval(function(){if(!document.hidden)poll().catch(function(){})},45000);
+      document.addEventListener("visibilitychange",function(){if(!document.hidden)poll().catch(function(){})});
+    }
+    boot();
+    return {
+      doc:function(path){return {
+        get:async function(){try{await poll()}catch(e){}return snap(path)},
+        set:async function(d,o){await pub({t:"set",p:path,v:d,n:(o&&o.ifAbsent)?1:0})},
+        delete:async function(){await pub({t:"del",p:path})},
+        acquire:async function(){return {acquired:true}},
+        onSnapshot:function(cb){subs.push(function(){cb(snap(path))});if(ready)cb(snap(path))}
+      }},
+      collection:function(name){return {onSnapshot:function(cb){
+        var f=function(){
+          var docs=Object.keys(st).filter(function(k){return k.indexOf(name+"/")===0&&k.split("/").length===2}).map(snap);
+          cb({docs:docs});
+        };
+        subs.push(f);if(ready)f();
+      }}}
+    };
+  }
+
   /* ---------- 연결 ---------- */
   async function init(){
     /* 접속 즉시 사다리 화면을 먼저 보여줌 (누구나 동일한 화면) */
@@ -507,6 +609,15 @@ svg{display:block;width:100%;height:auto}
       v=v.trim().slice(0,6);$("shI").value=v;
       if(v)claim();
     };
+    [["sheet","shI"],["pinSheet","pinI"]].forEach(function(a){
+      $(a[0]).querySelector(".shcard").addEventListener("click",function(ev){
+        var t=ev.target.tagName;if(t!=="BUTTON"&&t!=="INPUT"&&t!=="LABEL")$(a[1]).focus();
+      });
+    });
+    /* 카카오톡 안에서 열렸을 때: 외부 브라우저로 열기 안내 */
+    if(/KAKAOTALK/i.test(navigator.userAgent)){$("kk").hidden=false}
+    $("kkGo").onclick=function(){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href.split("#")[0])};
+    $("kkX").onclick=function(){$("kk").hidden=true};
     ["shI","pinI"].forEach(function(id){var e=$(id);e.addEventListener("click",function(){e.focus()})});
     $("shOk").onclick=claim;$("shDel").onclick=clearSlot;
     $("shI").addEventListener("keydown",function(e){if(e.key==="Enter")claim()});
@@ -521,7 +632,7 @@ svg{display:block;width:100%;height:auto}
         isOwner=platOwner||pinOwner;
       }
     }catch(e){}
-    if(!db){if(FIREBASE_URL){db=makeFirebase()}else{db=makeLocal();localMode=true}}
+    if(!db){if(FIREBASE_URL){db=makeFirebase()}else if(window.fetch&&window.EventSource){db=makeNtfy()}else{db=makeLocal();localMode=true}}
     if(!db){clearTimeout(slow);offline=true;canWrite=false;loaded=3;render();return}
     if(!uid){
       /* 로그인 없이 이용: 이 기기용 임시 ID */
