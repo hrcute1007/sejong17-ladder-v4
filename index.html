@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>세종17다락방 기도용사 사다리타기</title>
 <meta name="description" content="번호를 고르고 이름을 입력하면 오늘의 기도용사가 정해져요 🪜">
-<!-- 카카오톡 링크 미리보기: 아래 주소(https://내주소/)를 이 파일과 og-image.png를 올린 실제 주소로 바꿔 주세요 -->
+<!-- 카카오톡 링크 미리보기: 이 파일은 index.html, og-image.png와 같은 위치(저장소 최상위)에 올려야 해요 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="세종17다락방">
 <meta property="og:title" content="세종17다락방 기도용사 사다리타기">
 <meta property="og:description" content="번호를 고르고 이름을 입력하면 오늘의 기도용사가 정해져요 🪜">
-<meta property="og:image" content="https://내주소/og-image.png">
+<meta property="og:image" content="https://hrcute1007.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://내주소/">
+<meta property="og:url" content="https://hrcute1007.github.io/">
+<meta property="og:image:type" content="image/png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,9 +111,9 @@ svg{display:block;width:100%;height:auto}
 .admin{margin-top:22px;padding:12px;border:2px dashed var(--mute);border-radius:18px}
 .admin p{margin:0 0 8px;font-size:13px;color:var(--mute)}
 .admin .sub-btns{margin:0}
-.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;pointer-events:none}
+.sheet{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;pointer-events:none}
 .sheet.open{visibility:visible;pointer-events:auto}
-.shbg{position:absolute;inset:0;background:rgba(30,20,70,.45)}
+.shbg{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(30,20,70,.45)}
 .shcard{position:relative;width:100%;max-width:480px;background:var(--bg1);border:2px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s ease-out}
 @keyframes up{from{opacity:0}to{opacity:1}}
 .shcard h2{font-family:"Jua",sans-serif;font-weight:400;font-size:22px;margin:0 0 4px}
@@ -120,6 +121,7 @@ svg{display:block;width:100%;height:auto}
 .shcard input{-webkit-user-select:text;user-select:text;touch-action:manipulation;width:100%;font:inherit;font-family:"Jua",sans-serif;font-size:20px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
 .proxy{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--ink)}
 .shcard .proxy input{width:20px;height:20px;padding:0;accent-color:var(--pink)}
+.alt{display:block;margin:8px auto 0;border:0;background:transparent;color:var(--mute);font-size:13px;text-decoration:underline;padding:4px 8px}
 .shx{position:absolute;top:12px;right:14px;border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;padding:6px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;max-width:86%;background:var(--ink);color:var(--bg1);font-family:"Jua",sans-serif;font-size:15px;border-radius:999px;padding:10px 18px;text-align:center}
 @media (prefers-reduced-motion:reduce){.res.show,.shcard,.shake{animation:none}}
@@ -158,7 +160,8 @@ svg{display:block;width:100%;height:auto}
     <button class="shx" id="shx" aria-label="닫기">✕</button>
     <h2 id="shT"></h2>
     <p id="shP"></p>
-    <input id="shI" type="text" maxlength="6" autocomplete="off" placeholder="이름을 입력하세요" aria-label="이름">
+    <input id="shI" type="text" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="이름을 입력하세요" aria-label="이름">
+    <button type="button" class="alt" id="shAlt">입력창이 안 열리면 여기를 눌러 입력</button>
     <label class="proxy" id="shPx" hidden><input type="checkbox" id="shPc"> 다른 사람 대신 입력하기 (방장)</label>
     <button class="go" id="shOk">사다리 타기 🎀</button>
     <div class="sub-btns"><button class="ghost" id="shDel">자리 비우기</button></div>
@@ -194,7 +197,7 @@ svg{display:block;width:100%;height:auto}
   var sheetAt=0,pinAt=0;
   function focusIn(id){
     var e=$(id);try{e.focus()}catch(x){}
-    [120,350,700].forEach(function(t){setTimeout(function(){if(!e.offsetParent)return;if(document.activeElement!==e){try{e.focus()}catch(x){}}},t)});
+    setTimeout(function(){if(document.activeElement===document.body){try{e.focus()}catch(x){}}},300);
   }
   var slots=[],runs=[],game=null,loaded=0,seedKey=null,B=null,P=[],LEN=[],raf=0,sheetIdx=-1,busy=false,toastT=0;
   for(var q=0;q<N;q++){slots.push(null);runs.push(null)}
@@ -498,7 +501,13 @@ svg{display:block;width:100%;height:auto}
     /* 접속 즉시 사다리 화면을 먼저 보여줌 (누구나 동일한 화면) */
     seedKey=FB;B=build(FB);drawLadder();renderTop();renderSummary();$("game").hidden=false;$("wait").hidden=true;$("status").textContent="불러오는 중…";
     $("shbg").onclick=function(){if(Date.now()-sheetAt>400)closeSheet()};$("shx").onclick=closeSheet;
-    ["shI","pinI"].forEach(function(id){var e=$(id);e.addEventListener("touchend",function(){e.focus()});e.addEventListener("click",function(){e.focus()})});
+    $("shAlt").onclick=function(){
+      var v=prompt("이름을 입력하세요 (6자 이내)",$("shI").value||"");
+      if(v===null)return;
+      v=v.trim().slice(0,6);$("shI").value=v;
+      if(v)claim();
+    };
+    ["shI","pinI"].forEach(function(id){var e=$(id);e.addEventListener("click",function(){e.focus()})});
     $("shOk").onclick=claim;$("shDel").onclick=clearSlot;
     $("shI").addEventListener("keydown",function(e){if(e.key==="Enter")claim()});
     var slow=setTimeout(function(){if(loaded!==3)$("status").textContent="연결이 조금 늦어지고 있어요…"},10000);
