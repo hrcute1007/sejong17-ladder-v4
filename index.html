@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>세종17다락방 기도용사 사다리타기</title>
+<meta name="description" content="번호를 고르고 이름을 입력하면 오늘의 기도용사가 정해져요 🪜">
+<!-- 카카오톡 링크 미리보기: 아래 주소(https://내주소/)를 이 파일과 og-image.png를 올린 실제 주소로 바꿔 주세요 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="세종17다락방">
+<meta property="og:title" content="세종17다락방 기도용사 사다리타기">
+<meta property="og:description" content="번호를 고르고 이름을 입력하면 오늘의 기도용사가 정해져요 🪜">
+<meta property="og:image" content="https://내주소/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://내주소/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -99,7 +110,8 @@ svg{display:block;width:100%;height:auto}
 .admin{margin-top:22px;padding:12px;border:2px dashed var(--mute);border-radius:18px}
 .admin p{margin:0 0 8px;font-size:13px;color:var(--mute)}
 .admin .sub-btns{margin:0}
-.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;pointer-events:none}
+.sheet.open{visibility:visible;pointer-events:auto}
 .shbg{position:absolute;inset:0;background:rgba(30,20,70,.45)}
 .shcard{position:relative;width:100%;max-width:480px;background:var(--bg1);border:2px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s ease-out}
 @keyframes up{from{opacity:0}to{opacity:1}}
@@ -140,7 +152,7 @@ svg{display:block;width:100%;height:auto}
   </section>
 </main>
 
-<div class="sheet" id="sheet" hidden>
+<div class="sheet" id="sheet">
   <div class="shbg" id="shbg"></div>
   <div class="shcard" role="dialog" aria-modal="true">
     <button class="shx" id="shx" aria-label="닫기">✕</button>
@@ -152,7 +164,7 @@ svg{display:block;width:100%;height:auto}
     <div class="sub-btns"><button class="ghost" id="shDel">자리 비우기</button></div>
   </div>
 </div>
-<div class="sheet" id="pinSheet" hidden>
+<div class="sheet" id="pinSheet">
   <div class="shbg" id="pinBg"></div>
   <div class="shcard" role="dialog" aria-modal="true">
     <button class="shx" id="pinX" aria-label="닫기">✕</button>
@@ -333,10 +345,10 @@ svg{display:block;width:100%;height:auto}
     $("shOk").textContent=s?"이름 저장":"사다리 타기 🎀";
     $("shI").value=s?s.name:"";
     $("shDel").hidden=!(s&&isOwner);
-    $("sheet").hidden=false;sheetAt=Date.now();
+    $("sheet").classList.add("open");sheetAt=Date.now();
     focusIn("shI");
   }
-  function closeSheet(){$("sheet").hidden=true;sheetIdx=-1}
+  function closeSheet(){$("sheet").classList.remove("open");sheetIdx=-1}
   async function ensureGame(){
     if(game&&game.seed)return;
     var ref=db.doc("game/state"),r=await ref.acquire({holder:uid||"anon",ttlMs:5000});
@@ -351,6 +363,7 @@ svg{display:block;width:100%;height:auto}
     if(!name){toast("이름을 입력해 주세요");return}
     busy=true;
     try{
+      for(var w=0;w<30&&loaded!==3;w++)await new Promise(function(r){setTimeout(r,200)});
       var m=mine(),proxy=isOwner&&!slots[i]&&$("shPc").checked;
       if(!slots[i]&&!proxy&&m>=0){toast("한 사람당 한 번만 탈 수 있어요");return}
       await ensureGame();
@@ -391,10 +404,10 @@ svg{display:block;width:100%;height:auto}
     render();
   }
   function openPin(){
-    $("pinI").value="";$("pinSheet").hidden=false;pinAt=Date.now();
+    $("pinI").value="";$("pinSheet").classList.add("open");pinAt=Date.now();
     focusIn("pinI");
   }
-  function closePin(){$("pinSheet").hidden=true}
+  function closePin(){$("pinSheet").classList.remove("open")}
   $("login").onclick=function(){
     if(pinOwner){
       pinOwner=false;try{localStorage.removeItem("s17-owner")}catch(e){}
